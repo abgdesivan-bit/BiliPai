@@ -35,6 +35,11 @@ fun buildSafeExportDisplayName(
     return "$baseName.$safeExt"
 }
 
+fun resolveExportAuthorFolderName(task: DownloadTask): String? {
+    val ownerName = sanitizeFileNamePart(task.ownerName)
+    return ownerName.take(80).trim(' ', '_', '.').ifBlank { null }
+}
+
 fun resolveExportSubfolderName(task: DownloadTask): String? {
     val groupTitle = sanitizeFileNamePart(task.groupTitle.orEmpty())
     return groupTitle.take(80).trim(' ', '_', '.').ifBlank { null }
