@@ -118,6 +118,7 @@ class DownloadStoragePolicyTest {
             episodeLabel = "P1"
         )
 
+        assertEquals("Uploader_Name", resolveExportAuthorFolderName(task))
         assertEquals("高数强化_合集", resolveExportSubfolderName(task))
         val baseName = buildStructuredExportBaseName(task)
         assertEquals("P1_开篇导学_Uploader_Name_1080P", baseName)
