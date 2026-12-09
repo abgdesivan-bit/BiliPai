@@ -1,0 +1,47 @@
+name: Build BiliPai Dev with uploader filenames
+
+on:
+  push:
+    branches:
+      - chatgpt-author-filename
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+
+      - name: Build and test Dev APK
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_ACTOR: ${{ github.actor }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --max-workers=4 testDevUnitTest assembleDev
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BiliPai-0.12.7-dev-author-filename
+          path: app/build/outputs/bilipai/dev/BiliPai-*.apk
+          if-no-files-found: error
+          retention-days: 14
