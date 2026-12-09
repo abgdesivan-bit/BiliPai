@@ -36,7 +36,7 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --max-workers=4 testDevUnitTest assembleDev
+          ./gradlew --no-daemon --max-workers=4 :app:testDebugUnitTest :app:assembleDev
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
