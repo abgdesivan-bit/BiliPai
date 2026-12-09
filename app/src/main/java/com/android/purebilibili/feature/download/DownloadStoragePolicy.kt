@@ -51,8 +51,11 @@ fun buildStructuredExportBaseName(task: DownloadTask): String {
     } else {
         safeTitle
     }
+    val safeAuthor = sanitizeFileNamePart(task.ownerName)
     val safeQuality = sanitizeFileNamePart(task.qualityDesc)
-    val rawBase = if (safeQuality.isBlank()) titleWithEpisode else "${titleWithEpisode}_$safeQuality"
+    val rawBase = listOf(titleWithEpisode, safeAuthor, safeQuality)
+        .filter { it.isNotBlank() }
+        .joinToString("_")
     return rawBase.take(160).trim(' ', '_', '.').ifBlank { "video" }
 }
 
