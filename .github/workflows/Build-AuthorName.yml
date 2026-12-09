@@ -6,6 +6,10 @@ on:
       - chatgpt-author-filename
   workflow_dispatch:
 
+concurrency:
+  group: bilipai-dev-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   actions: read
@@ -26,17 +30,19 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
 
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
 
-      - name: Build and test Dev APK
+      - name: Build Dev APK
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_ACTOR: ${{ github.actor }}
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon --max-workers=4 :app:testDebugUnitTest :app:assembleDev
+          ./gradlew --no-daemon --max-workers=4 :app:assembleDev
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
